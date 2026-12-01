@@ -34,7 +34,7 @@ struct ViewerListView: View {
                         ProgressView()
                         Text("カメラを探しています…")
                             .font(.headline)
-                        Text("カメラにする iPhone でアプリを開き、「カメラを始める」を押してください。同じ Wi-Fi にいるか、近くにあれば見つかります。")
+                        Text("カメラにする iPhone でアプリを開き、「カメラにする」からカメラを始めてください。同じ Wi-Fi にいるか、近くにあれば見つかります。")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -75,6 +75,9 @@ struct ViewerListView: View {
         }
         .onAppear {
             finder.start()
+        }
+        .onChange(of: session == nil) { _, isClosed in
+            model.isWatchingLive = !isClosed
         }
         .onChange(of: finder.cameras) { _, cameras in
             // 検証用: 最初に見つかったカメラを自動で開く

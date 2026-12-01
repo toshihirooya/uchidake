@@ -193,12 +193,22 @@
         }
       }
     },
-    "この iPhone をカメラにする" : {
+    "この iPad をどちらで使いますか？" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use this iPhone as a camera"
+            "value" : "How will you use this iPad?"
+          }
+        }
+      }
+    },
+    "この iPhone をどちらで使いますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How will you use this iPhone?"
           }
         }
       }
@@ -243,6 +253,16 @@
         }
       }
     },
+    "この端末" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device"
+          }
+        }
+      }
+    },
     "この端末ではカメラを使えません。" : {
       "localizations" : {
         "en" : {
@@ -259,6 +279,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This creates a new key on this device, then shows a QR code for your second device to scan."
+          }
+        }
+      }
+    },
+    "この端末の名前" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device's name"
+          }
+        }
+      }
+    },
+    "この端末の名前（例: リビング）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device's name (e.g. Living room)"
           }
         }
       }
@@ -283,12 +323,12 @@
         }
       }
     },
-    "すでに始めている端末で「端末を追加」を押し、表示された QR コードをこの端末で読み取ります。" : {
+    "すでに始めている端末で、設定の「端末を追加」を押し、表示された QR コードをこの端末で読み取ります。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On a device that is already set up, tap “Add a device”, then scan the QR code it shows with this device."
+            "value" : "On a device that is already set up, open Settings and tap “Add a device”, then scan the QR code it shows with this device."
           }
         }
       }
@@ -343,12 +383,22 @@
         }
       }
     },
-    "ほかの端末をつなぐときは、下の「端末を追加」から QR コードを表示します。" : {
+    "ほかの端末は見つかっていません。同じ Wi-Fi で、アプリを開いている端末だけが出ます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To connect another device, show the QR code from “Add a device” below."
+            "value" : "No other devices found. Only devices on the same Wi-Fi with the app open appear here."
+          }
+        }
+      }
+    },
+    "ほかの端末をつなぐときは、右上の設定から QR コードを表示します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To connect another device, show the QR code from Settings at the top right."
           }
         }
       }
@@ -383,6 +433,16 @@
         }
       }
     },
+    "アプリを開いている端末だけが出ます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only devices with the app open appear here"
+          }
+        }
+      }
+    },
     "カメラ" : {
       "localizations" : {
         "en" : {
@@ -393,12 +453,22 @@
         }
       }
     },
-    "カメラにする iPhone でアプリを開き、「カメラを始める」を押してください。同じ Wi-Fi にいるか、近くにあれば見つかります。" : {
+    "カメラにする" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open the app on the iPhone you want to use as a camera and tap “Start camera”. It will show up here if it's on the same Wi-Fi or nearby."
+            "value" : "Use as a camera"
+          }
+        }
+      }
+    },
+    "カメラにする iPhone でアプリを開き、「カメラにする」からカメラを始めてください。同じ Wi-Fi にいるか、近くにあれば見つかります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the app on the iPhone you want to use as a camera and start it from “Use as a camera”. It will show up here if it's on the same Wi-Fi or nearby."
           }
         }
       }
@@ -429,16 +499,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Camera access is off. Allow the camera for “%@” in the Settings app."
-          }
-        }
-      }
-    },
-    "カメラの名前（例: リビング）" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Camera name (e.g. Living room)"
           }
         }
       }
@@ -479,16 +539,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Looking for cameras…"
-          }
-        }
-      }
-    },
-    "カメラを探す" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Find cameras"
           }
         }
       }
@@ -539,6 +589,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manage Subscriptions"
+          }
+        }
+      }
+    },
+    "ディスプレイ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display"
           }
         }
       }
@@ -713,12 +773,12 @@
         }
       }
     },
-    "家の中で動いているカメラを探して、映像と音を確認します。" : {
+    "家の端末" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Find a camera running in your home, then watch and listen."
+            "value" : "Devices at home"
           }
         }
       }
@@ -803,12 +863,32 @@
         }
       }
     },
+    "待機中" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idle"
+          }
+        }
+      }
+    },
     "戻る" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Back"
+          }
+        }
+      }
+    },
+    "手元で様子を確認する端末" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device you keep with you to check in"
           }
         }
       }
@@ -889,6 +969,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Watch"
+          }
+        }
+      }
+    },
+    "映像を見る端末に、この名前で出ます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices you watch from will show it under this name."
           }
         }
       }
@@ -1043,12 +1133,42 @@
         }
       }
     },
-    "見守りたい場所に置く端末で「カメラを始める」を、手元の端末で「カメラを探す」を押してください。" : {
+    "見守りたい場所に置く端末" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap “Start camera” on the device you leave where you want to watch, and “Find cameras” on the device you keep with you."
+            "value" : "The device you leave where you want to watch"
+          }
+        }
+      }
+    },
+    "見守りたい場所に置く端末で「カメラにする」を、手元の端末で「映像を見る」を押してください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap “Use as a camera” on the device you leave where you want to watch, and “Watch” on the device you keep with you."
+          }
+        }
+      }
+    },
+    "見守る場所や使う人の名前を付けると、一覧で見分けられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name it after the place it watches or the person who uses it, so you can tell devices apart in the list."
+          }
+        }
+      }
+    },
+    "設定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
           }
         }
       }
@@ -1073,12 +1193,12 @@
         }
       }
     },
-    "設定済みの端末で「端末を追加」を押し、表示された QR コードを枠に入れてください。" : {
+    "設定済みの端末で、設定の「端末を追加」を押し、表示された QR コードを枠に入れてください。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On a device that is already set up, tap “Add a device”, then fit the QR code it shows in the frame."
+            "value" : "On a device that is already set up, open Settings and tap “Add a device”, then fit the QR code it shows in the frame."
           }
         }
       }

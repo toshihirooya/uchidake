@@ -1,12 +1,15 @@
 import SwiftUI
 
 /// 最初の画面。この端末をカメラにするか、映像を見る側にするかを選ぶ。
+///
+/// 押すものは 2 つだけにしてある。端末の追加や家族プランは、右上の設定に置く。
 struct HomeView: View {
     @Environment(AppModel.self) private var model
-    @AppStorage(AppModel.cameraNameKey) private var cameraName = AppModel.defaultCameraName
     @State private var showingCode = false
-    @State private var showingPlan = false
-    @State private var confirmingReset = false
+    @State private var showingPrep = false
+    @State private var showingSettings = false
+
+    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
     var body: some View {
         ZStack {
@@ -30,22 +33,37 @@ struct HomeView: View {
                         nextStepCard
                     }
 
-                    viewerCard
-                    cameraCard
-                    addDeviceCard
-                    familyPlanCard
+                    Text(isPad ? "この iPad をどちらで使いますか？" as LocalizedStringKey : "この iPhone をどちらで使いますか？")
+                        .font(.headline)
+                        .padding(.top, 8)
 
-                    Button("設定をやり直す") {
-                        confirmingReset = true
+                    RoleButton(
+                        systemImage: "video.fill", title: "カメラにする", detail: "見守りたい場所に置く端末"
+                    ) {
+                        showingPrep = true
                     }
-                    .font(.footnote)
-                    .tint(.secondary)
+                    RoleButton(
+                        systemImage: "eye.fill", title: "映像を見る", detail: "手元で様子を確認する端末"
+                    ) {
+                        model.startViewer()
+                    }
                 }
                 .frame(maxWidth: 440)
                 .padding()
                 .frame(maxWidth: .infinity)
             }
-            .scrollDismissesKeyboard(.interactively)
+        }
+        .overlay(alignment: .topTrailing) {
+            Button {
+                showingSettings = true
+            } label: {
+                Image(systemName: "gearshape.fill")
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 48, height: 48)
+            }
+            .accessibilityLabel("設定")
+            .padding(.trailing, 8)
         }
         .sheet(isPresented: $showingCode, onDismiss: {
             // 2 台目の追加の案内は 1 回だけ。閉じたあとは、次にすることの案内だけ残す
@@ -55,25 +73,17 @@ struct HomeView: View {
         }) {
             PairingCodeView(isFirstDevice: model.setupNotice == .created)
         }
-        .sheet(isPresented: $showingPlan) {
-            FamilyPlanView()
+        .sheet(isPresented: $showingPrep) {
+            CameraPrepView()
+        }
+        .sheet(isPresented: $showingSettings) {
+            SettingsView()
         }
         .onAppear {
             // 1 台目で鍵を作った直後は、続けて 2 台目を追加できるように QR コードを出す
             if model.setupNotice == .created {
                 showingCode = true
             }
-        }
-        .confirmationDialog(
-            "この端末の鍵を消して、最初の設定からやり直します。",
-            isPresented: $confirmingReset, titleVisibility: .visible
-        ) {
-            Button("鍵を消してやり直す", role: .destructive) {
-                model.resetKey()
-            }
-            Button("やめる", role: .cancel) {}
-        } message: {
-            Text("ほかの端末とは、同じ QR コードで設定し直すまでつながらなくなります。")
         }
     }
 
@@ -95,9 +105,9 @@ struct HomeView: View {
                 }
                 .accessibilityLabel("案内を閉じる")
             }
-            Text("見守りたい場所に置く端末で「カメラを始める」を、手元の端末で「カメラを探す」を押してください。")
+            Text("見守りたい場所に置く端末で「カメラにする」を、手元の端末で「映像を見る」を押してください。")
                 .font(.footnote)
-            Text("ほかの端末をつなぐときは、下の「端末を追加」から QR コードを表示します。")
+            Text("ほかの端末をつなぐときは、右上の設定から QR コードを表示します。")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -105,98 +115,37 @@ struct HomeView: View {
         .background(Theme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 20))
         .overlay(RoundedRectangle(cornerRadius: 20).stroke(Theme.accent.opacity(0.5)))
     }
+}
 
-    private var familyPlanCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("家族プラン", systemImage: "person.3.fill")
-                .font(.title3.bold())
-            Text(model.plan.isActive
-                 ? "家族プランが有効です" as LocalizedStringKey
-                 : "1 台のカメラを同時に 4 台まで見られ、カメラを 2 台以上使えます。")
-                .font(.footnote)
-                .foregroundStyle(model.plan.isActive ? Theme.accent : .secondary)
-            Button {
-                showingPlan = true
-            } label: {
-                Text(model.plan.isActive ? "内容を見る" as LocalizedStringKey : "家族プランを見る")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
-            }
-            .buttonStyle(.bordered)
-            .tint(Theme.accent)
-        }
-        .padding(20)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 20))
-    }
+/// ホームの大きなボタン。2 つを同じ強さで並べる（どちらが主ということは無い）。
+private struct RoleButton: View {
+    let systemImage: String
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
+    let action: () -> Void
 
-    private var addDeviceCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("端末を追加", systemImage: "qrcode")
-                .font(.title3.bold())
-            Text("もう 1 台の iPhone / iPad をつなぐときは、この端末に QR コードを表示して、追加する端末で読み取ります。")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            Button {
-                showingCode = true
-            } label: {
-                Text("QR コードを表示")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 16) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 28))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 44)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(.title2.bold())
+                    Text(detail)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .foregroundStyle(.secondary)
             }
-            .buttonStyle(.bordered)
-            .tint(Theme.accent)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 24)
+            .background(Theme.panel, in: RoundedRectangle(cornerRadius: 20))
         }
-        .padding(20)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 20))
-    }
-
-    private var viewerCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("映像を見る", systemImage: "eye.fill")
-                .font(.title3.bold())
-            Text("家の中で動いているカメラを探して、映像と音を確認します。")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            Button {
-                model.startViewer()
-            } label: {
-                Text("カメラを探す")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(Theme.accent)
-            .foregroundStyle(.black)
-        }
-        .padding(20)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 20))
-    }
-
-    private var cameraCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("この iPhone をカメラにする", systemImage: "video.fill")
-                .font(.title3.bold())
-            Text("使っていない iPhone を、見守りたい場所に置きます。充電しながら、アプリを開いたままにしてください。")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            TextField("カメラの名前（例: リビング）", text: $cameraName)
-                .textFieldStyle(.roundedBorder)
-                .submitLabel(.done)
-            Button {
-                model.startCamera(name: cameraName)
-            } label: {
-                Text("カメラを始める")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
-            }
-            .buttonStyle(.bordered)
-            .tint(Theme.accent)
-        }
-        .padding(20)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 20))
+        .buttonStyle(.plain)
     }
 }
