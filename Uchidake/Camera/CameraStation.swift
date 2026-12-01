@@ -91,7 +91,7 @@ final class CameraStation {
         self.engine = engine
         var advert = CameraAdvert(
             familyTag: CameraAdvert.familyTag(key: key), hasPlan: toldFamilyPlan, isRunning: toldFamilyPlan,
-            since: Self.cameraSince(), deviceID: Self.deviceID())
+            since: Self.cameraSince(), deviceID: DeviceIdentity.id())
         self.advert = advert
         engine.startListening(advert: advert)
         watchPlan()
@@ -181,14 +181,6 @@ final class CameraStation {
         let now = Int(Date().timeIntervalSince1970)
         defaults.set(now, forKey: "cameraSince")
         return now
-    }
-
-    private static func deviceID() -> String {
-        let defaults = UserDefaults.standard
-        if let saved = defaults.string(forKey: "cameraDeviceID") { return saved }
-        let created = UUID().uuidString
-        defaults.set(created, forKey: "cameraDeviceID")
-        return created
     }
 
     func stop() {
