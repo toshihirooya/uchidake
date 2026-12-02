@@ -59,7 +59,7 @@ struct HomeView: View {
             } label: {
                 Image(systemName: "gearshape.fill")
                     .font(.title3)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.white.opacity(0.7))
                     .frame(width: 48, height: 48)
             }
             .accessibilityLabel("設定")

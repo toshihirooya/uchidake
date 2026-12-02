@@ -48,10 +48,14 @@ struct CameraPrepView: View {
                     .tint(Theme.accent)
                     .foregroundStyle(.black)
 
-                    Button("やめる") {
+                    Button {
                         dismiss()
+                    } label: {
+                        Text("やめる")
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .contentShape(Rectangle())
                     }
-                    .frame(maxWidth: .infinity)
                     .tint(.secondary)
                 }
                 .frame(maxWidth: 440)
