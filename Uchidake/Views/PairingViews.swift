@@ -60,7 +60,7 @@ struct SetupView: View {
         VStack(alignment: .leading, spacing: 12) {
             Label("2 台目からの端末", systemImage: "qrcode.viewfinder")
                 .font(.title3.bold())
-            Text("すでに始めている端末で「端末を追加」を押し、表示された QR コードをこの端末で読み取ります。")
+            Text("すでに始めている端末で、設定の「端末を追加」を押し、表示された QR コードをこの端末で読み取ります。")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             Button {
@@ -247,7 +247,7 @@ struct PairingScanView: View {
     @ViewBuilder private var explanation: some View {
         Text("QR コードを読み取る")
             .font(.system(size: 28, weight: .bold, design: .rounded))
-        Text("設定済みの端末で「端末を追加」を押し、表示された QR コードを枠に入れてください。")
+        Text("設定済みの端末で、設定の「端末を追加」を押し、表示された QR コードを枠に入れてください。")
             .font(.callout)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
