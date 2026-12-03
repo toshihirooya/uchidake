@@ -85,6 +85,8 @@ final class ViewerSession: Identifiable {
     private(set) var canTakePhoto = false
     /// 写真を撮った瞬間に増える（画面を光らせるきっかけ）。
     private(set) var photoFlashes = 0
+    /// カメラが動きを見つけた直後のしばらくのあいだ true（画面に出す）
+    private(set) var showsMotion = false
     var isSpeakerMuted = false {
         didSet { engine.setSpeakerMuted(isSpeakerMuted) }
     }
@@ -100,9 +102,16 @@ final class ViewerSession: Identifiable {
     @ObservationIgnored private let backgroundTime: BackgroundTime
     /// 録画を止めてから、ファイルを閉じ終える（onStop）までに確保した時間
     @ObservationIgnored private let finishingTime = HeldTime()
+    @ObservationIgnored private let motionNotifier: MotionNotifier
+    @ObservationIgnored private var motionWatch = MotionWatch()
+    @ObservationIgnored private var motionFade: Task<Void, Never>?
+    /// 画面に「動きがありました」を出しておく時間
+    private static let motionShownTime: Duration = .seconds(8)
 
-    init(camera: CameraFinder.FoundCamera, key: Data, saver: MediaSaver, backgroundTime: BackgroundTime = .system) {
+    init(camera: CameraFinder.FoundCamera, key: Data, saver: MediaSaver, backgroundTime: BackgroundTime = .system,
+         motionNotifier: MotionNotifier = .system) {
         self.saver = saver
+        self.motionNotifier = motionNotifier
         self.backgroundTime = backgroundTime
         cameraName = camera.name
         layer.videoGravity = .resizeAspect
@@ -130,9 +139,28 @@ final class ViewerSession: Identifiable {
                     self.videoFrames = snapshot.videoFrames
                     self.audioPackets = snapshot.audioPackets
                     self.canTakePhoto = snapshot.canTakePhoto
+                    if let status = snapshot.status, self.motionWatch.update(count: status.motions) {
+                        self.motionSeen()
+                    }
                 }
             }
         }
+    }
+
+    /// カメラが新しい動きを見つけた。画面にしばらく出し、設定されていれば通知も出す。
+    private func motionSeen() {
+        guard !isClosed else { return }
+        #if DEBUG
+        NSLog("[Uchidake] viewer motion camera=%@", cameraName)
+        #endif
+        showsMotion = true
+        motionFade?.cancel()
+        motionFade = Task { [weak self] in
+            try? await Task.sleep(for: Self.motionShownTime)
+            guard !Task.isCancelled else { return }
+            self?.showsMotion = false
+        }
+        motionNotifier.notify(cameraName)
     }
 
     func start() {
@@ -144,6 +172,7 @@ final class ViewerSession: Identifiable {
     func stop() {
         stopRecording()
         isClosed = true
+        motionFade?.cancel()
         engine.stop()
         layer.sampleBufferRenderer.flush(removingDisplayedImage: true)
     }
