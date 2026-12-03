@@ -66,6 +66,7 @@ struct ViewerListView: View {
                     }
                 }
                 Spacer(minLength: 0)
+                MotionNoticeToggle()
                 // 画面を閉じたあとに終わった保存の結果も、ここで見えるようにする
                 SaveNoticeView(saver: model.saver)
                     .frame(maxWidth: .infinity)
@@ -198,6 +199,11 @@ struct LiveView: View {
                         }
                     }
                     .font(.caption)
+                    if session.showsMotion {
+                        Label("動きがありました", systemImage: "figure.walk.motion")
+                            .font(.caption.bold())
+                            .foregroundStyle(Theme.accent)
+                    }
                     if status.needsCharging {
                         Label("カメラの電池が少なくなっています", systemImage: "exclamationmark.triangle.fill")
                             .font(.caption.bold())
@@ -394,6 +400,45 @@ struct LiveView: View {
         return true
     }
     #endif
+}
+
+/// 「動きがあったら通知する」の切り替え。入れたときに、通知の許可を求める。
+struct MotionNoticeToggle: View {
+    @AppStorage(MotionNotifier.settingKey) private var isOn = false
+    @State private var isDenied = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle("動きがあったら通知する", isOn: $isOn)
+                .tint(Theme.accent)
+            Text("カメラの映像を開いたまま、アプリを閉じたり画面をロックしたりしているあいだに届きます。家の中でつながっているときだけです。")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            if isDenied {
+                Text("通知が許可されていません。設定アプリで許可してください。")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.warning)
+            }
+        }
+        .padding(16)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 16))
+        .task {
+            // 入れたあとで、設定アプリから通知を止められていることがある
+            if isOn { isDenied = await MotionNotifier.isDenied() }
+        }
+        .onChange(of: isOn) { _, wantsNotice in
+            guard wantsNotice else {
+                isDenied = false
+                return
+            }
+            Task {
+                if await !MotionNotifier.requestPermission() {
+                    isDenied = true
+                    isOn = false
+                }
+            }
+        }
+    }
 }
 
 /// 保存の結果と、動画の保存中であることを短く出す。

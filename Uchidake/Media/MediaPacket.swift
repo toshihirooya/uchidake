@@ -11,14 +11,18 @@ struct CameraStatus: Codable, Equatable {
     var usesFrontCamera: Bool
     /// 録画中の見る側の数。古い版の通知には無いので、無ければ 0。
     var recorders: Int = 0
+    /// カメラが動き始めてから、動きを見つけた回数。増えたら新しい動き。古い版の通知には無いので、無ければ 0。
+    var motions: Int = 0
 
-    init(name: String, battery: Int?, isCharging: Bool, viewers: Int, usesFrontCamera: Bool, recorders: Int = 0) {
+    init(name: String, battery: Int?, isCharging: Bool, viewers: Int, usesFrontCamera: Bool, recorders: Int = 0,
+         motions: Int = 0) {
         self.name = name
         self.battery = battery
         self.isCharging = isCharging
         self.viewers = viewers
         self.usesFrontCamera = usesFrontCamera
         self.recorders = recorders
+        self.motions = motions
     }
 
     init(from decoder: Decoder) throws {
@@ -29,6 +33,7 @@ struct CameraStatus: Codable, Equatable {
         viewers = try container.decode(Int.self, forKey: .viewers)
         usesFrontCamera = try container.decode(Bool.self, forKey: .usesFrontCamera)
         recorders = try container.decodeIfPresent(Int.self, forKey: .recorders) ?? 0
+        motions = try container.decodeIfPresent(Int.self, forKey: .motions) ?? 0
     }
 
     /// 電池が少なく、充電もされていない

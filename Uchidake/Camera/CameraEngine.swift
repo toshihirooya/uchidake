@@ -77,10 +77,24 @@ final class CameraEngine {
     private let lock = NSLock()
     private var hasViewersFlag = false
 
+    /// 動きを調べる間隔（秒）。毎コマは調べない
+    private static let motionInterval: Double = 0.5
+    /// 撮り始め・カメラの切り替えのあと、明るさが落ち着くまで動きを見ない時間（秒）
+    private static let motionSettleTime: Double = 3
+
+    // 以下は撮影用のキューの上だけで触る
+    private var motionDetector = MotionDetector()
+    private var motionAlarm = MotionAlarm()
+    private var lastMotionCheck: Double?
+    private var motionSettlesAt: Double?
+    private var lastFrameSize = CGSize.zero
+
     // 以下は queue の上だけで触る
     private var listener: NWListener?
     private var viewers: [Viewer] = []
     private var timer: DispatchSourceTimer?
+    /// 検証用の、動きがあったことにするタイマー
+    private var motionTimer: DispatchSourceTimer?
     private var snapshot = Snapshot()
     private var recorders = RecorderTally()
     private var nextFrameID: UInt32 = 0
@@ -91,6 +105,8 @@ final class CameraEngine {
     private var ticks = 0
     private var isStopped = false
     private var hasFamilyPlan: Bool
+    /// 動きを見つけた回数。状態に載せて見る側に知らせる
+    private var motions = 0
     /// Bonjour の広告に載せる情報
     private var advert: CameraAdvert?
 
@@ -155,8 +171,11 @@ final class CameraEngine {
             if self.hasViewers {
                 self.encoder.encode(pixelBuffer, at: time)
             }
+            self.watchMotion(pixelBuffer, at: time.seconds)
         }
         capture.onCameraChanged = { [weak self] usesFrontCamera in
+            // 別のカメラの絵と比べて「動いた」にしない
+            self?.motionSettlesAt = nil
             self?.queue.async {
                 guard let self else { return }
                 self.snapshot.usesFrontCamera = usesFrontCamera
@@ -167,6 +186,53 @@ final class CameraEngine {
         }
         capture.start()
     }
+
+    /// 動きを調べる（撮影用のキューの上）。見つけたら回数を増やして、見る側にすぐ知らせる。
+    private func watchMotion(_ pixelBuffer: CVPixelBuffer, at time: Double) {
+        if let lastMotionCheck, time - lastMotionCheck < Self.motionInterval, time >= lastMotionCheck { return }
+        lastMotionCheck = time
+
+        // 端末の向きが変わると、絵の大きさが変わる
+        let size = CGSize(width: CVPixelBufferGetWidth(pixelBuffer), height: CVPixelBufferGetHeight(pixelBuffer))
+        if size != lastFrameSize {
+            lastFrameSize = size
+            motionSettlesAt = nil
+        }
+        guard let settlesAt = motionSettlesAt else {
+            motionSettlesAt = time + Self.motionSettleTime
+            motionDetector.reset()
+            return
+        }
+        guard let grid = MotionDetector.grid(from: pixelBuffer) else { return }
+        let moved = motionDetector.feed(grid)
+        guard time >= settlesAt, motionAlarm.update(moved: moved, at: time) else { return }
+        queue.async { self.noteMotion() }
+    }
+
+    /// 動きがあった（`queue` の上）。
+    private func noteMotion() {
+        guard !isStopped else { return }
+        motions += 1
+        #if DEBUG
+        NSLog("[Uchidake] camera motion=%d", motions)
+        #endif
+        sendStatus()  // 2 秒待たせず知らせる
+    }
+
+    #if DEBUG
+    /// 検証用（`-autoMotion <秒>`）: その秒数ごとに、動きがあったことにする。
+    func simulateMotion(every seconds: TimeInterval) {
+        queue.async {
+            let timer = DispatchSource.makeTimerSource(queue: self.queue)
+            timer.schedule(deadline: .now() + seconds, repeating: seconds)
+            timer.setEventHandler { [weak self] in
+                self?.noteMotion()
+            }
+            timer.resume()
+            self.motionTimer = timer
+        }
+    }
+    #endif
 
     func stop() {
         capture.onFrame = nil
@@ -181,6 +247,8 @@ final class CameraEngine {
             self.isStopped = true
             self.timer?.cancel()
             self.timer = nil
+            self.motionTimer?.cancel()
+            self.motionTimer = nil
             self.listener?.cancel()
             self.listener = nil
             self.viewers.forEach { $0.connection.cancel() }
@@ -420,7 +488,7 @@ final class CameraEngine {
         let status = CameraStatus(
             name: name, battery: battery, isCharging: isCharging,
             viewers: snapshot.viewerCount, usesFrontCamera: snapshot.usesFrontCamera,
-            recorders: snapshot.recorderCount)
+            recorders: snapshot.recorderCount, motions: motions)
         sendToAll(MediaPacket.status(status).encoded())
     }
 

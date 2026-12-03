@@ -125,6 +125,10 @@ final class CameraStation {
         phase = .running
         #if DEBUG
         NSLog("[Uchidake] camera running plan=%d", toldFamilyPlan ? 1 : 0)
+        // `-autoMotion <秒>`: その秒数ごとに、動きがあったことにする
+        if let seconds = UserDefaults.standard.string(forKey: "autoMotion").flatMap(Double.init), seconds > 0 {
+            engine.simulateMotion(every: seconds)
+        }
         #endif
 
         // 電池の状態を、見る側に知らせるために渡し続ける
