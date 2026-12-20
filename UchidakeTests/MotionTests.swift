@@ -71,6 +71,62 @@ final class MotionTests: XCTestCase {
         XCTAssertFalse(detector.feed([UInt8](repeating: 200, count: 10)))
     }
 
+    // MARK: - 動いた場所
+
+    /// 指定したマスだけ明るさを変えた絵
+    private func grid(_ value: UInt8, changingColumns columns: ClosedRange<Int>, rows: ClosedRange<Int>, to other: UInt8) -> [UInt8] {
+        var grid = grid(value)
+        for row in rows {
+            for column in columns { grid[row * MotionDetector.columns + column] = other }
+        }
+        return grid
+    }
+
+    func testAreaCoversTheChangedCells() {
+        var detector = MotionDetector()
+        _ = detector.feed(grid(100))
+        XCTAssertNil(detector.area)
+        // 16×12 のうち、列 4〜7・行 3〜5
+        XCTAssertTrue(detector.feed(grid(100, changingColumns: 4...7, rows: 3...5, to: 200)))
+        XCTAssertEqual(detector.area, MotionArea(x: 250, y: 250, width: 250, height: 250))
+    }
+
+    func testAreaIsForgottenWhenMotionStops() {
+        var detector = MotionDetector()
+        _ = detector.feed(grid(100))
+        let moved = grid(100, changingColumns: 0...3, rows: 0...3, to: 200)
+        _ = detector.feed(moved)
+        XCTAssertNotNil(detector.area)
+        XCTAssertFalse(detector.feed(moved))
+        XCTAssertNil(detector.area)
+        _ = detector.feed(grid(100))
+        detector.reset()
+        XCTAssertNil(detector.area)
+    }
+
+    /// 画面いっぱいに広げた映像の上で、枠がどこに来るか。
+    func testAreaRectOnAFilledScreen() {
+        // 縦長の映像（480×640）を、もっと縦長の画面（300×800）いっぱいに出す。
+        // 高さに合わせて 600×800 になり、左右が 150 ずつはみ出す。
+        let area = MotionArea(x: 500, y: 250, width: 250, height: 500, pictureWidth: 480, pictureHeight: 640)
+        let rect = area.rect(in: CGSize(width: 300, height: 800))
+        XCTAssertEqual(rect.minX, 150, accuracy: 0.01)
+        XCTAssertEqual(rect.minY, 200, accuracy: 0.01)
+        XCTAssertEqual(rect.width, 150, accuracy: 0.01)
+        XCTAssertEqual(rect.height, 400, accuracy: 0.01)
+    }
+
+    func testAreaRectWithoutPictureSizeUsesTheWholeScreen() {
+        let area = MotionArea(x: 0, y: 500, width: 1000, height: 500)
+        XCTAssertEqual(area.rect(in: CGSize(width: 200, height: 100)), CGRect(x: 0, y: 50, width: 200, height: 50))
+    }
+
+    func testStatusMotionAreaSurvivesEncodingAndDecoding() {
+        var status = CameraStatus(name: "a", battery: nil, isCharging: false, viewers: 1, usesFrontCamera: false, motions: 2)
+        status.motionArea = MotionArea(x: 100, y: 200, width: 300, height: 400, pictureWidth: 480, pictureHeight: 640)
+        XCTAssertEqual(MediaPacket(MediaPacket.status(status).encoded()), .status(status))
+    }
+
     // MARK: - 知らせる間隔
 
     func testFirstMotionRaisesTheAlarm() {
@@ -152,6 +208,7 @@ final class MotionTests: XCTestCase {
         var data = Data([5]); data.append(Data(old.utf8))
         guard case .status(let status) = MediaPacket(data) else { return XCTFail() }
         XCTAssertEqual(status.motions, 0)
+        XCTAssertNil(status.motionArea)
         XCTAssertEqual(status.recorders, 1)
     }
 

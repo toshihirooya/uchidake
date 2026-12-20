@@ -117,6 +117,11 @@ struct LiveView: View {
                 .ignoresSafeArea()
                 .opacity(session.isLive ? 1 : 0.25)
 
+            // カメラがいま動きを見つけている場所を、映像の上に枠で出す
+            if session.isLive, let area = session.status?.motionArea {
+                MotionAreaOverlay(area: area)
+            }
+
             if !session.isLive {
                 connecting
             }
@@ -400,6 +405,26 @@ struct LiveView: View {
         return true
     }
     #endif
+}
+
+/// 動いている場所の枠。画面いっぱいに広げた映像と同じ範囲に重ねる。
+struct MotionAreaOverlay: View {
+    let area: MotionArea
+
+    var body: some View {
+        GeometryReader { geometry in
+            let rect = area.rect(in: geometry.size)
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(Theme.accent, lineWidth: 3)
+                .shadow(color: .black.opacity(0.6), radius: 2)
+                .frame(width: rect.width, height: rect.height)
+                .position(x: rect.midX, y: rect.midY)
+                .animation(.easeOut(duration: 0.25), value: area)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
 }
 
 /// 「動きがあったら通知する」の切り替え。入れたときに、通知の許可を求める。

@@ -16,16 +16,20 @@ struct MotionDetector {
     private static let minimumChangedCells = 4
 
     private var previous: [UInt8]?
+    /// 最後に渡した絵で動いていた場所。動いていなければ nil。絵の大きさは入っていない。
+    private(set) var area: MotionArea?
 
     /// 前の絵を忘れる。カメラの前後や向きが変わったときに呼ぶ（別の絵と比べないため）。
     mutating func reset() {
         previous = nil
+        area = nil
     }
 
     /// 新しい絵を渡す。前の絵から動いていたら true。
     mutating func feed(_ grid: [UInt8]) -> Bool {
         defer { previous = grid }
-        guard let previous, previous.count == grid.count, !grid.isEmpty else { return false }
+        area = nil
+        guard let previous, previous.count == grid.count, grid.count == Self.columns * Self.rows else { return false }
 
         // 明かりがついた・露出が変わったときは、全体が同じだけ変わる。その分は引いてから比べる。
         var total = 0
@@ -34,11 +38,21 @@ struct MotionDetector {
         }
         let shift = total / grid.count
 
+        // 変わったマスを数えながら、それらを囲む範囲も覚える
         var changed = 0
+        var (minColumn, maxColumn, minRow, maxRow) = (Self.columns, -1, Self.rows, -1)
         for index in grid.indices where abs(Int(grid[index]) - Int(previous[index]) - shift) > Self.cellThreshold {
             changed += 1
+            let (row, column) = (index / Self.columns, index % Self.columns)
+            minColumn = min(minColumn, column); maxColumn = max(maxColumn, column)
+            minRow = min(minRow, row); maxRow = max(maxRow, row)
         }
-        return changed >= Self.minimumChangedCells
+        guard changed >= Self.minimumChangedCells else { return false }
+        area = MotionArea(
+            x: minColumn * 1000 / Self.columns, y: minRow * 1000 / Self.rows,
+            width: (maxColumn - minColumn + 1) * 1000 / Self.columns,
+            height: (maxRow - minRow + 1) * 1000 / Self.rows)
+        return true
     }
 
     /// 1 コマを、マス目ごとの明るさにする。読めない形式なら nil。
@@ -84,6 +98,34 @@ struct MotionDetector {
             }
         }
         return grid
+    }
+}
+
+/// 映像の中の、動いていた場所。変わったマスを囲む四角。
+///
+/// 位置と大きさは、絵の左上を原点にした千分率（0〜1000）。絵の大きさ（ピクセル）は、
+/// 見る側が画面いっぱいに広げた映像の上に重ねるときに、縦横の比を知るために付ける。
+struct MotionArea: Codable, Equatable {
+    var x: Int
+    var y: Int
+    var width: Int
+    var height: Int
+    var pictureWidth = 0
+    var pictureHeight = 0
+
+    /// 画面いっぱいに広げた（はみ出す分は切れる）映像の上での、この場所。
+    /// 絵の大きさが分からなければ、画面全体を絵として扱う。
+    func rect(in screen: CGSize) -> CGRect {
+        var shown = CGRect(origin: .zero, size: screen)
+        if pictureWidth > 0, pictureHeight > 0, screen.width > 0, screen.height > 0 {
+            let scale = max(screen.width / CGFloat(pictureWidth), screen.height / CGFloat(pictureHeight))
+            let size = CGSize(width: CGFloat(pictureWidth) * scale, height: CGFloat(pictureHeight) * scale)
+            shown = CGRect(x: (screen.width - size.width) / 2, y: (screen.height - size.height) / 2,
+                           width: size.width, height: size.height)
+        }
+        return CGRect(
+            x: shown.minX + shown.width * CGFloat(x) / 1000, y: shown.minY + shown.height * CGFloat(y) / 1000,
+            width: shown.width * CGFloat(width) / 1000, height: shown.height * CGFloat(height) / 1000)
     }
 }
 

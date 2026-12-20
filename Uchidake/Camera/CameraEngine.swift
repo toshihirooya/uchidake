@@ -88,6 +88,7 @@ final class CameraEngine {
     private var lastMotionCheck: Double?
     private var motionSettlesAt: Double?
     private var lastFrameSize = CGSize.zero
+    private var lastMotionArea: MotionArea?
 
     // 以下は queue の上だけで触る
     private var listener: NWListener?
@@ -107,6 +108,8 @@ final class CameraEngine {
     private var hasFamilyPlan: Bool
     /// 動きを見つけた回数。状態に載せて見る側に知らせる
     private var motions = 0
+    /// いま動いている場所。状態に載せて見る側に知らせる
+    private var motionArea: MotionArea?
     /// Bonjour の広告に載せる情報
     private var advert: CameraAdvert?
 
@@ -201,12 +204,33 @@ final class CameraEngine {
         guard let settlesAt = motionSettlesAt else {
             motionSettlesAt = time + Self.motionSettleTime
             motionDetector.reset()
+            if lastMotionArea != nil {
+                lastMotionArea = nil
+                queue.async { self.noteMotionArea(nil) }
+            }
             return
         }
         guard let grid = MotionDetector.grid(from: pixelBuffer) else { return }
         let moved = motionDetector.feed(grid)
-        guard time >= settlesAt, motionAlarm.update(moved: moved, at: time) else { return }
+        guard time >= settlesAt else { return }
+
+        // 動いている場所が変わったら（動きが止まったときも）、見る側にすぐ知らせる
+        var area = motionDetector.area
+        area?.pictureWidth = Int(size.width)
+        area?.pictureHeight = Int(size.height)
+        if area != lastMotionArea {
+            lastMotionArea = area
+            queue.async { self.noteMotionArea(area) }
+        }
+        guard motionAlarm.update(moved: moved, at: time) else { return }
         queue.async { self.noteMotion() }
+    }
+
+    /// 動いている場所が変わった（`queue` の上）。
+    private func noteMotionArea(_ area: MotionArea?) {
+        guard !isStopped else { return }
+        motionArea = area
+        sendStatus()
     }
 
     /// 動きがあった（`queue` の上）。
@@ -485,10 +509,11 @@ final class CameraEngine {
     }
 
     private func sendStatus() {
-        let status = CameraStatus(
+        var status = CameraStatus(
             name: name, battery: battery, isCharging: isCharging,
             viewers: snapshot.viewerCount, usesFrontCamera: snapshot.usesFrontCamera,
             recorders: snapshot.recorderCount, motions: motions)
+        status.motionArea = motionArea
         sendToAll(MediaPacket.status(status).encoded())
     }
 
