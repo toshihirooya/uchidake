@@ -503,6 +503,16 @@
         }
       }
     },
+    "カメラの映像を開いたまま、アプリを閉じたり画面をロックしたりしているあいだに届きます。家の中でつながっているときだけです。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You get notifications while a camera is open and the app is closed or the screen is locked. This works only while connected at home."
+          }
+        }
+      }
+    },
     "カメラの電池が少なくなっています" : {
       "localizations" : {
         "en" : {
@@ -739,6 +749,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Switch to front camera"
+          }
+        }
+      }
+    },
+    "動きがあったら通知する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notify me about motion"
+          }
+        }
+      }
+    },
+    "動きがありました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motion detected"
           }
         }
       }
@@ -1289,6 +1319,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open %@ on the device you are adding"
+          }
+        }
+      }
+    },
+    "通知が許可されていません。設定アプリで許可してください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are not allowed. Allow them in the Settings app."
           }
         }
       }
