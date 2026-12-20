@@ -6,7 +6,7 @@
 
 | もの | 場所 | 上げ方 |
 |---|---|---|
-| プライバシーポリシー・サポートページ（日英） | `site/` | `firebase deploy --only hosting`（プロジェクト `uchidake-camera`、`.firebaserc`） |
+| 紹介・サポートページ、プライバシーポリシー（日英）。トップの画像は `site/img/`（スクリーンショットを撮り直したら `sips -Z 1434 -s format jpeg` で作り直す） | `site/` | `firebase deploy --only hosting`（プロジェクト `uchidake-camera`、`.firebaserc`） |
 | 説明文・サブタイトル・キーワード・宣伝文・URL（ja / en-US） | `fastlane/metadata/` | `bundle exec fastlane metadata` |
 | 審査用メモと連絡先 | `fastlane/metadata/review_information/` | 同上 |
 | スクリーンショット | `fastlane/screenshots/` | `bundle exec fastlane screenshots` で撮り、`metadata` で上げる |
@@ -15,7 +15,7 @@
 
 公開ページ:
 
-- サポート: https://uchidake-camera.web.app/ （英語 https://uchidake-camera.web.app/en/ ）
+- 紹介とサポート: https://uchidake-camera.web.app/ （英語 https://uchidake-camera.web.app/en/ ）
 - プライバシーポリシー: https://uchidake-camera.web.app/privacy （英語 https://uchidake-camera.web.app/en/privacy ）
 
 ## 最初の 1 回だけ
