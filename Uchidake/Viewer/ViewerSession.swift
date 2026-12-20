@@ -114,7 +114,7 @@ final class ViewerSession: Identifiable {
         self.motionNotifier = motionNotifier
         self.backgroundTime = backgroundTime
         cameraName = camera.name
-        layer.videoGravity = .resizeAspect
+        layer.videoGravity = .resizeAspectFill
         engine = ViewerEngine(endpoint: camera.endpoint, key: key, layer: layer)
         engine.onChange = { [weak self] snapshot in
             DispatchQueue.main.async {

@@ -58,7 +58,7 @@ final class CameraStation {
         self.access = access
         self.survey = survey
         self.probe = probe
-        previewLayer.videoGravity = .resizeAspect
+        previewLayer.videoGravity = .resizeAspectFill
     }
 
     func start() async {
