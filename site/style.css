@@ -12,3 +12,16 @@ a { color: var(--accent); }
 .lead { color: var(--muted); }
 .lang { font-size: .9rem; margin-bottom: 8px; text-align: right; }
 footer { margin-top: 56px; color: var(--muted); font-size: .85rem; }
+.hero { margin: 8px 0 28px; }
+.tagline { font-size: clamp(1.7rem, 6vw, 2.4rem); font-weight: 700; line-height: 1.35; letter-spacing: -.01em; margin: 0 0 .5em; }
+.hero .lead { font-size: 1.05rem; }
+.cta { display: inline-block; margin-top: 12px; padding: 12px 22px; border-radius: 999px; background: var(--accent); color: var(--bg); font-weight: 600; text-decoration: none; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0 0 36px; }
+.shots figure { margin: 0; }
+.shots img { display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line); }
+.shots figcaption { margin-top: 8px; font-size: .85rem; color: var(--muted); text-align: center; line-height: 1.4; }
+.points { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.points li { margin: 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; font-size: .95rem; line-height: 1.65; }
+.points strong { display: block; font-size: 1rem; margin-bottom: 2px; }
+.note { margin-top: 18px; font-size: .85rem; color: var(--muted); }
+@media (max-width: 480px) { .shots { gap: 8px; } .shots img { border-radius: 12px; } }

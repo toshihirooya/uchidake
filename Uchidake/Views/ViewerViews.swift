@@ -34,7 +34,7 @@ struct ViewerListView: View {
                         ProgressView()
                         Text("カメラを探しています…")
                             .font(.headline)
-                        Text("カメラにする iPhone でアプリを開き、「カメラを始める」を押してください。同じ Wi-Fi にいるか、近くにあれば見つかります。")
+                        Text("カメラにする iPhone でアプリを開き、「カメラにする」からカメラを始めてください。同じ Wi-Fi にいるか、近くにあれば見つかります。")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -66,6 +66,7 @@ struct ViewerListView: View {
                     }
                 }
                 Spacer(minLength: 0)
+                MotionNoticeToggle()
                 // 画面を閉じたあとに終わった保存の結果も、ここで見えるようにする
                 SaveNoticeView(saver: model.saver)
                     .frame(maxWidth: .infinity)
@@ -75,6 +76,9 @@ struct ViewerListView: View {
         }
         .onAppear {
             finder.start()
+        }
+        .onChange(of: session == nil) { _, isClosed in
+            model.isWatchingLive = !isClosed
         }
         .onChange(of: finder.cameras) { _, cameras in
             // 検証用: 最初に見つかったカメラを自動で開く
@@ -112,6 +116,11 @@ struct LiveView: View {
             VideoLayerView(layer: session.layer)
                 .ignoresSafeArea()
                 .opacity(session.isLive ? 1 : 0.25)
+
+            // カメラがいま動きを見つけている場所を、映像の上に枠で出す
+            if session.isLive, let area = session.status?.motionArea {
+                MotionAreaOverlay(area: area)
+            }
 
             if !session.isLive {
                 connecting
@@ -195,6 +204,11 @@ struct LiveView: View {
                         }
                     }
                     .font(.caption)
+                    if session.showsMotion {
+                        Label("動きがありました", systemImage: "figure.walk.motion")
+                            .font(.caption.bold())
+                            .foregroundStyle(Theme.accent)
+                    }
                     if status.needsCharging {
                         Label("カメラの電池が少なくなっています", systemImage: "exclamationmark.triangle.fill")
                             .font(.caption.bold())
@@ -391,6 +405,65 @@ struct LiveView: View {
         return true
     }
     #endif
+}
+
+/// 動いている場所の枠。画面いっぱいに広げた映像と同じ範囲に重ねる。
+struct MotionAreaOverlay: View {
+    let area: MotionArea
+
+    var body: some View {
+        GeometryReader { geometry in
+            let rect = area.rect(in: geometry.size)
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(Theme.accent, lineWidth: 3)
+                .shadow(color: .black.opacity(0.6), radius: 2)
+                .frame(width: rect.width, height: rect.height)
+                .position(x: rect.midX, y: rect.midY)
+                .animation(.easeOut(duration: 0.25), value: area)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// 「動きがあったら通知する」の切り替え。入れたときに、通知の許可を求める。
+struct MotionNoticeToggle: View {
+    @AppStorage(MotionNotifier.settingKey) private var isOn = false
+    @State private var isDenied = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle("動きがあったら通知する", isOn: $isOn)
+                .tint(Theme.accent)
+            Text("カメラの映像を開いたまま、アプリを閉じたり画面をロックしたりしているあいだに届きます。家の中でつながっているときだけです。")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            if isDenied {
+                Text("通知が許可されていません。設定アプリで許可してください。")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.warning)
+            }
+        }
+        .padding(16)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 16))
+        .task {
+            // 入れたあとで、設定アプリから通知を止められていることがある
+            if isOn { isDenied = await MotionNotifier.isDenied() }
+        }
+        .onChange(of: isOn) { _, wantsNotice in
+            guard wantsNotice else {
+                isDenied = false
+                return
+            }
+            Task {
+                if await !MotionNotifier.requestPermission() {
+                    isDenied = true
+                    isOn = false
+                }
+            }
+        }
+    }
 }
 
 /// 保存の結果と、動画の保存中であることを短く出す。

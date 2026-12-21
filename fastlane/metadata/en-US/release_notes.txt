@@ -1,0 +1,4 @@
+• Motion alerts: when the camera sees movement, the devices watching it let you know. Turn on "Notify me about motion" in the camera list to get a notification even with the screen off (while the camera stays open).
+• A simpler home screen with two choices: "Use as a camera" or "Watch".
+• New Settings screen with a list of the devices in your home and what each one is doing.
+• Video now fills the whole screen.

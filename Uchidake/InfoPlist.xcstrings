@@ -41,13 +41,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The local network is used to connect the camera and the devices you watch from inside your home."
+            "value" : "The local network is used to connect the camera and the devices you watch from, and to list the devices in your home."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家の中にあるカメラと、映像を見る端末をつなぐために、ローカルネットワークを使用します。"
+            "value" : "家の中にあるカメラと映像を見る端末をつなぐため、また家の中の端末の一覧を出すために、ローカルネットワークを使用します。"
           }
         }
       }

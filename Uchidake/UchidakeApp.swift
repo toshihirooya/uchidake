@@ -33,9 +33,6 @@ final class AppModel {
     }
 
     private static let lastRoleKey = "lastRole"
-    static let cameraNameKey = "cameraName"
-    /// 名前を付けなかったときのカメラ名。Bonjour で相手に見える名前なので、付けた端末の言語で決まる。
-    static let defaultCameraName = String(localized: "カメラ")
 
     /// 写真と動画を「写真」に入れる。見る画面より長く生きるので、アプリ全体で 1 つ持つ。
     let saver = MediaSaver()
@@ -52,7 +49,11 @@ final class AppModel {
     /// 検証用: 最初に開いたカメラで、この秒数だけ録画する
     private(set) var autoRecordSeconds: Double?
 
+    /// 見る側で、カメラの映像を開いているか（背面に回っても動き続ける）
+    var isWatchingLive = false
+
     @ObservationIgnored private var didResume = false
+    @ObservationIgnored private let beacon = PresenceBeacon()
 
     var hasKey: Bool { key != nil }
     /// 設定が済んだ直後か。最初の画面で、次にすることを案内するために使う。
@@ -96,13 +97,12 @@ final class AppModel {
     /// この端末をカメラにする。
     func startCamera(name: String) {
         guard let key else { return }
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let cameraName = trimmed.isEmpty ? Self.defaultCameraName : String(trimmed.prefix(20))
+        let cameraName = DeviceName.tidy(name, fallback: DeviceName.fallback)
         let station = CameraStation(name: cameraName, key: key, plan: plan)
         mode = .camera(station)
         // 次に開いたとき、同じ名前のカメラとして戻れるように覚えておく
         UserDefaults.standard.set("camera", forKey: Self.lastRoleKey)
-        UserDefaults.standard.set(cameraName, forKey: Self.cameraNameKey)
+        UserDefaults.standard.set(cameraName, forKey: DeviceName.storageKey)
         // カメラは開いたままで使うので、画面の自動ロックを止める
         UIApplication.shared.isIdleTimerDisabled = true
     }
@@ -120,6 +120,7 @@ final class AppModel {
         case .home: break
         }
         mode = .home
+        isWatchingLive = false
         UserDefaults.standard.removeObject(forKey: Self.lastRoleKey)
         UIApplication.shared.isIdleTimerDisabled = false
     }
@@ -131,7 +132,46 @@ final class AppModel {
         didResume = true
         guard case .home = mode, hasKey,
               UserDefaults.standard.string(forKey: Self.lastRoleKey) == "camera" else { return }
-        startCamera(name: UserDefaults.standard.string(forKey: Self.cameraNameKey) ?? Self.defaultCameraName)
+        startCamera(name: DeviceName.current)
+    }
+
+    // MARK: - この端末がいることの広告（docs/spec.md の3章）
+
+    /// いまの役割。設定画面の「家の端末」に、ほかの端末から見える。
+    var presenceRole: DeviceRole {
+        switch mode {
+        case .camera(let station): station.phase == .running ? .camera : .idle
+        case .viewer: .viewer
+        case .home: .idle
+        }
+    }
+
+    /// ほかの端末に知らせる内容。鍵が無ければ nil。
+    var myAdvert: DeviceAdvert? {
+        guard let key else { return nil }
+        return DeviceAdvert(
+            familyTag: CameraAdvert.familyTag(key: key), deviceID: DeviceIdentity.id(),
+            name: DeviceName.current, role: presenceRole)
+    }
+
+    /// 背面に回ったら知らせるのをやめる。カメラと、映像を開いて見ている端末は、背面でも動いているので続ける。
+    nonisolated static func shouldAdvertise(role: DeviceRole, isWatchingLive: Bool, inBackground: Bool) -> Bool {
+        guard inBackground else { return true }
+        switch role {
+        case .camera: return true
+        case .viewer: return isWatchingLive
+        case .idle: return false
+        }
+    }
+
+    /// 役割・名前・前面か背面かが変わったときに呼ぶ。
+    func refreshPresence(inBackground: Bool) {
+        guard let advert = myAdvert,
+              Self.shouldAdvertise(role: advert.role, isWatchingLive: isWatchingLive, inBackground: inBackground) else {
+            beacon.set(nil)
+            return
+        }
+        beacon.set(advert)
     }
 
     // MARK: - 検証用（docs/spec.md の9章）
@@ -160,7 +200,7 @@ final class AppModel {
             }
             switch role {
             case "camera":
-                startCamera(name: defaults.string(forKey: "autoName") ?? Self.defaultCameraName)
+                startCamera(name: defaults.string(forKey: "autoName") ?? DeviceName.current)
             case "viewer":
                 opensFirstCamera = true
                 startViewer()
@@ -183,20 +223,33 @@ final class AppModel {
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        if !model.hasKey {
-            SetupView()
-        } else {
-            switch model.mode {
-            case .home:
-                HomeView()
-            case .camera(let station):
-                CameraView(station: station)
-            case .viewer(let finder):
-                ViewerListView(finder: finder)
+        Group {
+            if !model.hasKey {
+                SetupView()
+            } else {
+                switch model.mode {
+                case .home:
+                    HomeView()
+                case .camera(let station):
+                    CameraView(station: station)
+                case .viewer(let finder):
+                    ViewerListView(finder: finder)
+                }
             }
         }
+        // この端末がいることと役割を、家の中に知らせ続ける
+        .onAppear { refreshPresence() }
+        .onChange(of: model.hasKey) { refreshPresence() }
+        .onChange(of: model.presenceRole) { refreshPresence() }
+        .onChange(of: model.isWatchingLive) { refreshPresence() }
+        .onChange(of: scenePhase) { refreshPresence() }
+    }
+
+    private func refreshPresence() {
+        model.refreshPresence(inBackground: scenePhase == .background)
     }
 }
 

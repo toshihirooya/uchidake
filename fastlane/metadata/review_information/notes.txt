@@ -3,8 +3,8 @@ This app needs TWO devices (iPhone + iPhone or iPad) on the SAME Wi-Fi network. 
 How to test:
 1. Device A: open the app, allow Local Network, tap "Start fresh". A QR code appears.
 2. Device B: open the app, allow Local Network, tap "Scan QR code" and scan the QR code on Device A.
-3. Device A: tap "Start camera" (allow Camera and Microphone).
-4. Device B: tap "Find cameras", then tap the camera in the list. Live video and sound appear. Hold "Hold to talk" to speak through Device A.
+3. Device A: tap "Use as a camera", then "Start camera" (allow Camera and Microphone).
+4. Device B: tap "Watch", then tap the camera in the list. Live video and sound appear. Hold "Hold to talk" to speak through Device A.
 
 Permissions:
 - Local Network: to find and connect to the camera inside the home.

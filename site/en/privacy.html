@@ -29,13 +29,14 @@
 <h2>2. Information stored only on your device</h2>
 <ul>
   <li><strong>The key that links your devices</strong>: a random key created on your first device. It is stored in the device's keychain and is not transferred to other devices through iCloud or backups. It reaches another device only when you scan its QR code.</li>
-  <li><strong>The camera's name and how you last used the app</strong> (whether the device was a camera), so the next launch is quicker.</li>
+  <li><strong>The device's name and how you last used the app</strong> (whether the device was a camera), so the next launch is quicker.</li>
   <li><strong>A copy of your Family Plan status</strong>, so the plan keeps working when the device is offline.</li>
 </ul>
 <p>None of this is sent to the developer. It is removed when you delete the app (the keychain key can also be erased with “Start setup over” in the app).</p>
 
 <h2>3. Information visible on your home network</h2>
 <p>So that viewing devices can find it, a camera device announces itself on your home network (Bonjour). This announcement is not encrypted and may be visible to others on the same network. It includes the camera's name, a tag that tells whether devices belong to the same group, and whether the Family Plan is active. It never includes video, audio, or the key.</p>
+<p>In addition, while the app is open, each device announces its name, its current role (camera, display, or idle), and the same group tag on your home network, so that it can appear in the “Devices at home” list in Settings. This is not encrypted either, and it never includes video, audio, or the key.</p>
 
 <h2>4. Family Plan (in-app purchase)</h2>
 <ul>
@@ -50,7 +51,7 @@
 <ul>
   <li><strong>Camera</strong>: to capture video when the device is a camera, and to scan QR codes when adding a device.</li>
   <li><strong>Microphone</strong>: to pick up sound while someone is watching a camera, and to send your voice while you hold “Hold to talk” on a viewing device.</li>
-  <li><strong>Local network</strong>: to find and connect the cameras and viewing devices in your home.</li>
+  <li><strong>Local network</strong>: to find and connect the cameras and viewing devices in your home, and to list the devices in your home.</li>
   <li><strong>Add to Photos</strong>: to save photos and recordings taken while watching.</li>
 </ul>
 <p>Each is used only if you allow it in the iOS permission prompt.</p>
