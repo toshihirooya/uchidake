@@ -60,7 +60,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_BUNDLE_IDENTIFIER: com.toshihirooya.uchidake
-        MARKETING_VERSION: "1.0"
+        MARKETING_VERSION: "1.1"
         CURRENT_PROJECT_VERSION: "1"
         # 署名は fastlane match（fastlane/Fastfile）。実機向けだけ match のプロファイルを参照する
         CODE_SIGN_STYLE: Manual
