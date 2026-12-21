@@ -13,6 +13,7 @@ FEATURES
 • Hold to talk
 • Switch between the front and back cameras
 • Take photos and record video while watching (saved to Photos on the viewing device)
+• Motion alerts while a camera is open on your device (notifications are optional)
 • Low battery warning for the camera
 
 HARD TO USE FOR HIDDEN RECORDING
